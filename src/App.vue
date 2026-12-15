@@ -33,6 +33,10 @@ function addTodo() {
   todos.value.push(newTodoObject)
   newTodo.value = ''
 }
+
+function removeTodo(id: number) {
+  todos.value = todos.value.filter((todo) => todo.id !== id)
+}
 </script>
 
 <template>
@@ -40,7 +44,11 @@ function addTodo() {
   <input v-model="newTodo" placeholder="Daily Leetcode exercise" />
   <button @click="addTodo">Add Todo</button>
   <ul>
-    <li v-for="todo in todos" :key="todo.id">{{ todo.text }}</li>
+    <li v-for="todo in todos" :key="todo.id">
+      <input type="checkbox" v-model="todo.done" />
+      {{ todo.text }}
+      <button @click="removeTodo(todo.id)">Remove Todo</button>
+    </li>
   </ul>
 </template>
 <style scoped></style>
