@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 const newTodo = ref<string>('')
 const errorMessage = ref<string>('')
@@ -16,6 +16,10 @@ const todos = ref<Todo[]>([
   { id: 1, text: 'Buy Milk', done: true },
   { id: 2, text: 'Workout', done: false },
 ])
+
+type Filter = 'all' | 'active' | 'done'
+
+const filter = ref<Filter>('active')
 
 function addTodo() {
   if (newTodo.value === '') {
@@ -37,14 +41,27 @@ function addTodo() {
 function removeTodo(id: number) {
   todos.value = todos.value.filter((todo) => todo.id !== id)
 }
+
+const visibleTodos = computed(() => {
+  if (filter.value === 'all') {
+    return todos.value
+  } else if (filter.value === 'active') {
+    return todos.value.filter((todo) => todo.done === false)
+  } else {
+    return todos.value.filter((todo) => todo.done === true)
+  }
+})
 </script>
 
 <template>
   <p v-if="errorMessage">{{ errorMessage }}</p>
   <input v-model="newTodo" placeholder="Daily Leetcode exercise" />
+  <button @click="filter = 'all'">All</button>
+  <button @click="filter = 'active'">Active</button>
+  <button @click="filter = 'done'">Done</button>
   <button @click="addTodo">Add Todo</button>
   <ul>
-    <li v-for="todo in todos" :key="todo.id">
+    <li v-for="todo in visibleTodos" :key="todo.id">
       <input type="checkbox" v-model="todo.done" />
       {{ todo.text }}
       <button @click="removeTodo(todo.id)">Remove Todo</button>
