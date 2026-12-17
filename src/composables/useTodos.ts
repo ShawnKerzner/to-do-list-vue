@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 interface Todo {
   id: number
@@ -12,14 +12,22 @@ export function useTodos() {
   const newTodo = ref<string>('')
   const errorMessage = ref<string>('')
 
-  let counter: number = 2
+  const savedTodos = localStorage.getItem('todos')
 
-  const todos = ref<Todo[]>([
-    { id: 1, text: 'Buy Milk', done: true },
-    { id: 2, text: 'Workout', done: false },
-  ])
-
+  const todos = ref<Todo[]>(savedTodos ? JSON.parse(savedTodos) : [])
   const filter = ref<Filter>('active')
+
+  let counter: number = Math.max(0, ...todos.value.map((todo) => todo.id))
+
+  watch(
+    todos,
+    (newTodos) => {
+      localStorage.setItem('todos', JSON.stringify(newTodos))
+    },
+    {
+      deep: true,
+    },
+  )
 
   function addTodo() {
     if (newTodo.value === '') {
